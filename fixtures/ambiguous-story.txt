@@ -1,0 +1,1 @@
+As a user I want to share reports with my team so that we are more collaborative.
