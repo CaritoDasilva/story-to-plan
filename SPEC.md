@@ -1,6 +1,6 @@
 # Story-to-Plan: Product and Technical Spec
 
-Status: **DRAFT, awaiting Owner approval** (gate G1 of the la_patrona protocol).
+Status: **APPROVED by the Owner** (gate G1 of the la_patrona protocol).
 Stack: Node.js 22 + TypeScript (API), React + Vite + TypeScript (web), npm workspaces.
 
 ## 1. Problem and goal

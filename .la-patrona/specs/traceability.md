@@ -1,7 +1,7 @@
 # Trazabilidad (Requisitos <-> Diseño) — FASE -1
 
-Status: approved (draft, pendiente Owner G1)
-Owner approval: no (pendiente)
+Status: approved
+Owner approval: yes (G1, spec aprobado por Carito)
 
 | Requisito | Decisión de diseño | Historia | Criterio de aceptación | Test | Estado |
 |-----------|--------------------|----------|------------------------|------|--------|

@@ -1,9 +1,9 @@
 # EPIC_SPEC — S2P-1 Story-to-Plan harness
 
 ## 1. Gate de trazabilidad
-- Status: **PASS (draft)**. Requisitos = `/SPEC.md` §1, §9. Diseño = `/SPEC.md` §4-§8.
+- Status: **PASS**. Requisitos = `/SPEC.md` §1, §9. Diseño = `/SPEC.md` §4-§8.
 - Trazabilidad: ver `traceability.md` (AC-1..AC-5 ↔ stories).
-- Owner approval (G1, spec): **PENDIENTE** (Carito).
+- Owner approval (G1, spec): **APROBADO** por Carito.
 
 ## 2. Historias y ownership
 | Historia | Resumen | Profile | Owner técnico | depends-on |
