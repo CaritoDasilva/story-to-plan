@@ -4,8 +4,8 @@ import type { EventSourceLike } from '../src/useRun';
 
 export class FakeEventSource implements EventSourceLike {
   static instances: FakeEventSource[] = [];
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onerror: (() => void) | null = null;
+  onmessage: ((e: MessageEvent) => void) | null = null;
+  onerror: ((e: Event) => void) | null = null;
   closed = false;
   constructor(readonly url: string) {
     FakeEventSource.instances.push(this);
@@ -14,10 +14,10 @@ export class FakeEventSource implements EventSourceLike {
     this.closed = true;
   }
   emit(event: unknown): void {
-    this.onmessage?.({ data: JSON.stringify(event) });
+    this.onmessage?.({ data: JSON.stringify(event) } as MessageEvent);
   }
   fail(): void {
-    this.onerror?.();
+    this.onerror?.(new Event('error'));
   }
   static last(): FakeEventSource {
     return FakeEventSource.instances[FakeEventSource.instances.length - 1]!;

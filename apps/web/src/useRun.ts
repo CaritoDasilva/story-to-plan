@@ -5,8 +5,8 @@ import { ApiError, eventsUrl } from './api';
 import type { Api } from './api';
 
 export interface EventSourceLike {
-  onmessage: ((e: { data: string }) => void) | null;
-  onerror: (() => void) | null;
+  onmessage: ((e: MessageEvent) => void) | null;
+  onerror: ((e: Event) => void) | null;
   close(): void;
 }
 export type EventSourceFactory = (url: string) => EventSourceLike;
