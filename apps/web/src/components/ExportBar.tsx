@@ -8,9 +8,9 @@ export function ExportBar({ runId, api }: { runId: string; api: Api }) {
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(await api.fetchMarkdown(runId));
-      setMessage('Markdown copied to clipboard.');
+      setMessage('Copied. You can paste it into an email or ticket.');
     } catch {
-      setMessage('Could not copy the Markdown. Try downloading it instead.');
+      setMessage('Could not copy. Try downloading the file instead.');
     }
   };
 
@@ -18,13 +18,13 @@ export function ExportBar({ runId, api }: { runId: string; api: Api }) {
     <div className="export" role="group" aria-label="Export handoff">
       <strong>Export handoff</strong>
       <a className="button" href={exportUrl(runId, 'md')} download>
-        Download .md
+        Download for engineers (.md)
       </a>
       <a className="button" href={exportUrl(runId, 'json')} download>
-        Download .json
+        Download data (.json)
       </a>
       <button type="button" onClick={() => void copy()}>
-        Copy Markdown
+        Copy for engineers
       </button>
       {message && <span role="status">{message}</span>}
     </div>

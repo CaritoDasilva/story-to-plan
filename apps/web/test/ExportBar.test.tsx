@@ -7,15 +7,15 @@ import { makeApi } from './fakes';
 describe('ExportBar', () => {
   it('links to md and json downloads', () => {
     render(<ExportBar runId="r1" api={makeApi()} />);
-    expect(screen.getByRole('link', { name: 'Download .md' })).toHaveAttribute('href', '/api/runs/r1/export?format=md');
-    expect(screen.getByRole('link', { name: 'Download .json' })).toHaveAttribute('href', '/api/runs/r1/export?format=json');
+    expect(screen.getByRole('link', { name: 'Download for engineers (.md)' })).toHaveAttribute('href', '/api/runs/r1/export?format=md');
+    expect(screen.getByRole('link', { name: 'Download data (.json)' })).toHaveAttribute('href', '/api/runs/r1/export?format=json');
   });
 
   it('copies the markdown to the clipboard', async () => {
     const user = userEvent.setup();
     render(<ExportBar runId="r1" api={makeApi()} />);
-    await user.click(screen.getByRole('button', { name: 'Copy Markdown' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('copied');
+    await user.click(screen.getByRole('button', { name: 'Copy for engineers' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Copied');
     expect(await navigator.clipboard.readText()).toBe('# handoff');
   });
 
@@ -23,7 +23,7 @@ describe('ExportBar', () => {
     const user = userEvent.setup();
     const fetchMarkdown = vi.fn().mockRejectedValue(new Error('x'));
     render(<ExportBar runId="r1" api={makeApi({ fetchMarkdown })} />);
-    await user.click(screen.getByRole('button', { name: 'Copy Markdown' }));
+    await user.click(screen.getByRole('button', { name: 'Copy for engineers' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Could not copy');
   });
 });

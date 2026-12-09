@@ -1,6 +1,7 @@
 import type { Api } from './api';
 import { ExportBar } from './components/ExportBar';
 import { PipelineProgress } from './components/PipelineProgress';
+import { Summary } from './components/Summary';
 import { ResultTabs } from './components/ResultTabs';
 import { StoryForm } from './components/StoryForm';
 import { useRun } from './useRun';
@@ -52,6 +53,7 @@ export function App({ api, createEventSource, pollMs }: Props) {
       {state.phase === 'completed' && state.plan && state.runId && (
         <section aria-labelledby="h-result">
           <h2 id="h-result">3. Plan</h2>
+          <Summary plan={state.plan} />
           <ExportBar runId={state.runId} api={api} />
           <ResultTabs plan={state.plan} />
         </section>

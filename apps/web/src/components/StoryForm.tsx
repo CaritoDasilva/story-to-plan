@@ -37,13 +37,16 @@ export function StoryForm({ submitting, onSubmit }: Props) {
     <form onSubmit={submit} noValidate aria-label="Story form">
       <div className="field">
         <label htmlFor="story">User story</label>
+        <p id="story-hint" className="muted">
+          Describe what you want to build in a sentence or two. The more detail, the fewer questions we will ask.
+        </p>
         <textarea
           id="story"
           rows={4}
           value={story}
           onChange={(e) => setStory(e.target.value)}
           aria-invalid={error !== null}
-          aria-describedby={error ? 'story-error' : undefined}
+          aria-describedby={error ? 'story-hint story-error' : 'story-hint'}
         />
       </div>
       <div className="field">

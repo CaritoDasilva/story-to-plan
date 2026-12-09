@@ -8,10 +8,10 @@ describe('PipelineProgress', () => {
     render(<PipelineProgress agents={initialAgents()} />);
     const rows = within(screen.getByRole('list', { name: 'Pipeline progress' })).getAllByRole('listitem');
     expect(rows).toHaveLength(5);
-    expect(rows[0]).toHaveTextContent('Discovery');
-    expect(rows[0]).toHaveTextContent('queued');
+    expect(rows[0]).toHaveTextContent('Finding what is unclear');
+    expect(rows[0]).toHaveTextContent('Waiting');
     expect(rows[0]).toHaveTextContent('0 attempts');
-    expect(rows[3]).toHaveTextContent('Spec writer');
+    expect(rows[3]).toHaveTextContent('Writing what each person builds');
   });
 
   it('shows retry reason, attempts and failed agent message', () => {
@@ -23,7 +23,7 @@ describe('PipelineProgress', () => {
     expect(screen.getByText('invalid JSON')).toBeInTheDocument();
     expect(screen.getByText('2 attempts')).toBeInTheDocument();
     expect(screen.getAllByText('1 attempt')).toHaveLength(2);
-    expect(screen.getByRole('alert')).toHaveTextContent('Estimator failed: boom');
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not finish "Estimating time". Please try again; if it keeps happening, ask the engineering team.');
   });
 
   it('falls back to the raw agent name for unknown agents', () => {

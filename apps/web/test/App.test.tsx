@@ -35,17 +35,18 @@ describe('App', () => {
     await screen.findByRole('status');
     expect(screen.getByRole('button', { name: 'Generating...' })).toBeDisabled();
     const rows = () => within(screen.getByRole('list', { name: 'Pipeline progress' })).getAllByRole('listitem');
-    expect(rows()[0]).toHaveTextContent('queued');
+    expect(rows()[0]).toHaveTextContent('Waiting');
 
     act(() => FakeEventSource.last().emit({ type: 'agent.started', agent: 'discovery', at }));
-    expect(rows()[0]).toHaveTextContent('running');
+    expect(rows()[0]).toHaveTextContent('Working on it');
     act(() => FakeEventSource.last().emit({ type: 'agent.completed', agent: 'discovery', at, durationMs: 1 }));
-    expect(rows()[0]).toHaveTextContent('completed');
+    expect(rows()[0]).toHaveTextContent('Done');
     act(() => FakeEventSource.last().emit({ type: 'run.completed', at }));
 
     expect(await screen.findByRole('tablist')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Download .md' })).toBeInTheDocument();
-    for (const name of ['Discovery', 'Tasks & Estimates', 'Developer Specs', 'Team']) {
+    expect(screen.getByRole('link', { name: 'Download for engineers (.md)' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'At a glance' })).toHaveTextContent('1 question must be answered first');
+    for (const name of ['What we still need to know', 'Work and time', 'What each person builds', 'Who we need']) {
       await user.click(screen.getByRole('tab', { name }));
       expect(screen.getByRole('tabpanel')).toBeInTheDocument();
     }
@@ -60,7 +61,7 @@ describe('App', () => {
     render(<App api={makeApi({ getRun })} createEventSource={create} />);
     await submitSample(user);
     act(() => FakeEventSource.last().emit({ type: 'agent.failed', agent: 'estimator', at, error: 'boom' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Estimator failed: boom');
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not finish "Estimating time"');
     act(() => FakeEventSource.last().emit({ type: 'run.failed', at, error: { code: 'agent_failed', message: 'Agent "estimator" failed: boom' } }));
     expect(await screen.findByText(/Run failed: Agent "estimator" failed: boom/)).toBeInTheDocument();
     expect(screen.queryByRole('tablist')).toBeNull();
