@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { StoryInputSchema, renderHandoffMarkdown, type PlanPipeline, type RunEvent } from '@s2p/shared';
 import { EventBus } from '../infra/event-bus';
@@ -29,6 +30,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     now: deps.now ?? (() => new Date().toISOString()),
     newId: deps.newId ?? randomUUID,
     log: (obj, msg) => app.log.info(obj, msg),
+  });
+
+  await app.register(rateLimit, {
+    max: deps.rateLimit?.max ?? 120,
+    timeWindow: deps.rateLimit?.timeWindow ?? '1 minute',
   });
 
   app.setErrorHandler((err, req, reply) => {
