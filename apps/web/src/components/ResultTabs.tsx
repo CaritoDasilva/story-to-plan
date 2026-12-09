@@ -1,39 +1,37 @@
 import { pertExpected } from '@s2p/shared';
+import { allocationLabel, impactLabel, roleLabel, seniorityLabel, toDays } from '../labels';
 import type { Plan } from '@s2p/shared';
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
-const TABS = ['Discovery', 'Tasks & Estimates', 'Developer Specs', 'Team'] as const;
-const h = (n: number): string => (Math.round(n * 10) / 10).toString();
+const TABS = ['What we still need to know', 'Work and time', 'What each person builds', 'Who we need'] as const;
+const d1 = (n: number) => <span title={`${n} hours`}>{toDays(n, 1)}</span>;
 
 function Discovery({ plan }: { plan: Plan }) {
   const d = plan.discovery;
   return (
     <div>
-      <p>
-        Uncertainty: <strong>{d.uncertaintyLevel}</strong>
-      </p>
-      <h3>Assumptions</h3>
+      <h3>What we assumed</h3>
       <ul>
         {d.assumptions.map((a) => (
           <li key={a}>{a}</li>
         ))}
       </ul>
-      <h3>Risks</h3>
+      <h3>Things that could go wrong</h3>
       <ul>
         {d.risks.map((r) => (
           <li key={r.description}>
-            {r.description} <span className={`badge badge-${r.impact}`}>{r.impact}</span>
+            {r.description} <span className={`badge badge-${r.impact}`}>{impactLabel(r.impact)}</span>
           </li>
         ))}
       </ul>
-      <h3>Open questions</h3>
+      <h3>Questions to answer before building</h3>
       <ul>
         {d.openQuestions.map((q) => (
           <li key={q.id}>
-            {q.blocking && <span className="badge badge-blocking">BLOCKING</span>} <strong>{q.id}</strong> {q.question}
+            {q.blocking && <span className="badge badge-blocking">Answer this first</span>} <strong>{q.id}</strong> {q.question}
             <div className="muted">
-              Owner: {q.suggestedOwner}. Why: {q.why}
+              Who should answer: {roleLabel(q.suggestedOwner)}. Why it matters: {q.why}
             </div>
           </li>
         ))}
@@ -45,20 +43,21 @@ function Discovery({ plan }: { plan: Plan }) {
 function Tasks({ plan }: { plan: Plan }) {
   const est = new Map(plan.estimates.map((e) => [e.taskId, e]));
   const t = plan.totals;
+  const titles = new Map(plan.tasks.map((k) => [k.id, k.title]));
   return (
     <div>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>ID</th>
               <th>Task</th>
-              <th>Role</th>
-              <th>Depends on</th>
-              <th>Optimistic</th>
-              <th>Likely</th>
-              <th>Pessimistic</th>
-              <th>Expected</th>
+              <th>Who</th>
+              <th>Needs first</th>
+              <th>Done when</th>
+              <th>Best case (days)</th>
+              <th>Most likely (days)</th>
+              <th>Worst case (days)</th>
+              <th>Realistic estimate (days)</th>
             </tr>
           </thead>
           <tbody>
@@ -66,14 +65,14 @@ function Tasks({ plan }: { plan: Plan }) {
               const e = est.get(task.id);
               return (
                 <tr key={task.id}>
-                  <td>{task.id}</td>
                   <td>{task.title}</td>
-                  <td>{task.role}</td>
-                  <td>{task.dependsOn.join(', ') || '-'}</td>
-                  <td>{e?.optimisticH ?? '-'}</td>
-                  <td>{e?.likelyH ?? '-'}</td>
-                  <td>{e?.pessimisticH ?? '-'}</td>
-                  <td>{e ? h(pertExpected(e)) : '-'}</td>
+                  <td>{roleLabel(task.role)}</td>
+                  <td>{task.dependsOn.map((id) => titles.get(id) ?? id).join(', ') || 'Nothing'}</td>
+                  <td>{task.acceptanceCriteria.join('; ')}</td>
+                  <td>{e ? d1(e.optimisticH) : '-'}</td>
+                  <td>{e ? d1(e.likelyH) : '-'}</td>
+                  <td>{e ? d1(e.pessimisticH) : '-'}</td>
+                  <td>{e ? d1(pertExpected(e)) : '-'}</td>
                 </tr>
               );
             })}
@@ -81,28 +80,31 @@ function Tasks({ plan }: { plan: Plan }) {
         </table>
       </div>
       <p className="totals">
-        Total expected: <strong>{t.expectedHours} h</strong> (range {t.optimisticHours}-{t.pessimisticHours} h). Critical
-        path: <strong>{t.criticalPathHours} h</strong>
+        Total: about <strong>{toDays(t.expectedHours)} person-days</strong> (between {toDays(t.optimisticHours)} and{' '}
+        {toDays(t.pessimisticHours)}). Fastest possible with people working in parallel: about{' '}
+        <strong>{toDays(t.criticalPathHours)} days</strong>.
       </p>
     </div>
   );
 }
 
 function Specs({ plan }: { plan: Plan }) {
+  const titles = new Map(plan.tasks.map((k) => [k.id, k.title]));
   return (
     <div className="cards">
       {plan.devSpecs.map((s) => (
         <article key={s.role} className="card">
-          <h3>{s.role}</h3>
+          <h3>{roleLabel(s.role)}</h3>
+          <h4>What they build</h4>
           <p>{s.summary}</p>
-          <p className="muted">Tasks: {s.taskIds.join(', ') || '-'}</p>
-          <h4>Technical notes</h4>
+          <p className="muted">Tasks: {s.taskIds.map((id) => titles.get(id) ?? id).join(', ') || '-'}</p>
+          <h4>Notes for the developer</h4>
           <ul>
             {s.technicalNotes.map((n) => (
               <li key={n}>{n}</li>
             ))}
           </ul>
-          <h4>Definition of done</h4>
+          <h4>Done when</h4>
           <ul>
             {s.definitionOfDone.map((n) => (
               <li key={n}>{n}</li>
@@ -120,18 +122,18 @@ function Team({ plan }: { plan: Plan }) {
       <table>
         <thead>
           <tr>
-            <th>Role</th>
-            <th>Seniority</th>
-            <th>Allocation (FTE)</th>
-            <th>Reason</th>
+            <th>Who</th>
+            <th>Level</th>
+            <th>Time needed</th>
+            <th>Why</th>
           </tr>
         </thead>
         <tbody>
           {plan.team.map((m) => (
             <tr key={m.role}>
-              <td>{m.role}</td>
-              <td>{m.seniority}</td>
-              <td>{m.allocation}</td>
+              <td>{roleLabel(m.role)}</td>
+              <td>{seniorityLabel(m.seniority)}</td>
+              <td>{allocationLabel(m.allocation)}</td>
               <td>{m.reason}</td>
             </tr>
           ))}
