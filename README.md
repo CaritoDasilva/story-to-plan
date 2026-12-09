@@ -44,6 +44,23 @@ To use the real model set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `.
 | `RUN_CONCURRENCY` | `2` | How many plans are generated at the same time |
 | `LOG_REQUESTS` | `false` | `true` enables structured request logs tagged with `runId` |
 
+## Screenshots
+
+Captured automatically by the functional tests (`npm run e2e`) from the real app in Chrome.
+
+| Step | Screenshot |
+|------|------------|
+| Empty form | ![Empty form](docs/screenshots/01-empty.png) |
+| Story too short | ![Validation error](docs/screenshots/02-validation-error.png) |
+| Plan at a glance + pipeline | ![Result summary](docs/screenshots/03-result-summary.png) |
+| What we still need to know | ![Questions tab](docs/screenshots/04-tab-questions.png) |
+| Work and time | ![Work and time tab](docs/screenshots/05-tab-work-and-time.png) |
+| What each person builds | ![Per-person tab](docs/screenshots/06-tab-per-person.png) |
+| Who we need | ![Team tab](docs/screenshots/07-tab-team.png) |
+
+The UI is written for Product people, not engineers: plain words (days instead of hours and PERT,
+"Answer this first" instead of blocking questions, "Full-time / 50% of their time" instead of FTE).
+
 ## Architecture
 
 Three workspaces. `packages/shared` holds the contracts and the pure domain logic and is the only
@@ -222,6 +239,7 @@ npm run build
   `fixtures/ambiguous-story.txt` through HTTP, queue, pipeline and export, and also checks that a
   failing model ends the run as `AGENT_FAILED`.
 - `apps/web`: component and hook tests with a fake `fetch` and a fake `EventSource`.
+- `e2e/functional.ts`: 5 browser functional tests (empty state, validation, full plan, every tab, export) that also produce the screenshots above. With the API (`LLM_PROVIDER=mock`) and `npm run dev:web` running: `CHROME_PATH=/usr/bin/google-chrome npm run e2e`.
 - Only two bootstrap files are excluded from coverage: `apps/api/src/main.ts` and `apps/web/src/main.tsx`.
 
 ## Project layout

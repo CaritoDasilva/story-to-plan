@@ -38,7 +38,7 @@ Run at the end of the session (`npm run typecheck && npm test && npm run build`)
 |-----------|-------|------------------------------------------------------|
 | `packages/shared` | 54 | 100 / 100 / 100 / 100 |
 | `apps/api` | 85 (includes the acceptance test) | 100 / 100 / 100 / 100 |
-| `apps/web` | 38 | 100 / 100 / 100 / 100 |
+| `apps/web` | 44 | 100 / 100 / 100 / 100 |
 
 Every workspace enforces the 100% threshold in `vitest.config.ts`, so `npm test` fails if coverage drops.
 Excluded from coverage: only the two bootstrap files `apps/api/src/main.ts` and `apps/web/src/main.tsx`
@@ -47,14 +47,19 @@ Excluded from coverage: only the two bootstrap files `apps/api/src/main.ts` and 
 I also ran the real server (`LLM_PROVIDER=mock`), posted the fixture story with `curl`, polled the run to
 `completed` and downloaded the Markdown export.
 
+Functional tests in a real browser (`npm run e2e`, 5 passing): empty state, validation error for a short story,
+full plan from the sample story (summary, pipeline steps, all done), content of each of the four tabs, and
+the Markdown export. They write the screenshots in `docs/screenshots/` used by the README. The UI was
+rewritten in plain language because its user is a non-technical Product person.
+
 ## Honest limits
 
 - **The mock provider is not real analysis.** It is deterministic and generic (the open questions it
   produces are not tailored to the story). It proves the plumbing, the contracts and the invariants.
   The Anthropic provider is unit-tested with a fake client only: I had no API key in this session, so it
   has **not** been run against the live API, and I have not judged the quality of real model output.
-- I did not drive the UI in a browser against the running API. The web app is covered by component and
-  hook tests with a fake `fetch` and `EventSource`, and it builds, but the full browser path is unverified.
+- The browser functional tests (`e2e/functional.ts`) run against the mock provider only, so they prove the
+  UI shows a full plan and exports it, not that real model output reads well.
 - SSE event history is kept in memory (it is lost on restart; run state persists with `DATA_DIR`).
 - Open questions are shown but cannot yet be answered in the UI to trigger a re-plan.
 - No authentication, multi-tenancy, or push to Jira/Linear/GitHub.
