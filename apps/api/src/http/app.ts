@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { StoryInputSchema, type PlanPipeline, type RunEvent } from '@s2p/shared';
+import { StoryInputSchema, renderHandoffMarkdown, type PlanPipeline, type RunEvent } from '@s2p/shared';
 import { EventBus } from '../infra/event-bus';
 import type { Clock, IdGenerator, JobQueue, RunRepository } from '../infra/ports';
-import { invalid, notFound, toEnvelope } from './errors';
+import { conflict, invalid, notFound, toEnvelope } from './errors';
 import { RunService } from './run-service';
 
 export interface AppDeps {
@@ -19,7 +19,7 @@ export interface AppDeps {
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
-  const app = Fastify({ logger: deps.logger ?? false, bodyLimit: deps.bodyLimit ?? 64 * 1024 });
+  const app = Fastify({ logger: deps.logger ?? false, bodyLimit: deps.bodyLimit ?? 64 * 1024, forceCloseConnections: true });
   const bus = deps.bus ?? new EventBus();
   const service = new RunService({
     pipeline: deps.pipeline,
@@ -55,6 +55,27 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (!run) throw notFound('Run');
     return run;
   });
+
+  app.get<{ Params: { id: string }; Querystring: { format?: string } }>(
+    '/api/runs/:id/export',
+    async (req, reply) => {
+      const format = req.query.format ?? 'md';
+      if (format !== 'md' && format !== 'json') throw invalid('format must be "md" or "json"');
+      const run = await service.getRun(req.params.id);
+      if (!run) throw notFound('Run');
+      if (run.status !== 'completed' || !run.plan) throw conflict(`Run is ${run.status}; export needs a completed run`);
+      if (format === 'json') {
+        return reply
+          .header('content-disposition', `attachment; filename="plan-${run.id}.json"`)
+          .type('application/json; charset=utf-8')
+          .send(run.plan);
+      }
+      return reply
+        .header('content-disposition', `attachment; filename="plan-${run.id}.md"`)
+        .type('text/markdown; charset=utf-8')
+        .send(renderHandoffMarkdown(run.plan, run.input));
+    },
+  );
 
   const openStreams = new Set<() => void>();
   app.addHook('preClose', async () => {
